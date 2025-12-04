@@ -1,0 +1,147 @@
+version: '3.8'
+
+services:
+  service-discovery:
+    build:
+      context: ./service-discovery
+      dockerfile: Dockerfile
+    container_name: driveon-eureka
+    ports:
+      - "8761:8761"
+    networks:
+      - driveon-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    container_name: driveon-auth
+    ports:
+      - "8081:8081"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - driveon-network
+
+  cliente-service:
+    build:
+      context: ./cliente-service
+      dockerfile: Dockerfile
+    container_name: driveon-cliente
+    ports:
+      - "8082:8082"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - driveon-network
+
+  veiculo-service:
+    build:
+      context: ./veiculo-service
+      dockerfile: Dockerfile
+    container_name: driveon-veiculo
+    ports:
+      - "8083:8083"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - driveon-network
+
+  reserva-service:
+    build:
+      context: ./reserva-service
+      dockerfile: Dockerfile
+    container_name: driveon-reserva
+    ports:
+      - "8084:8084"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - driveon-network
+
+  contrato-service:
+    build:
+      context: ./contrato-service
+      dockerfile: Dockerfile
+    container_name: driveon-contrato
+    ports:
+      - "8085:8085"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - driveon-network
+
+  faturamento-service:
+    build:
+      context: ./faturamento-service
+      dockerfile: Dockerfile
+    container_name: driveon-faturamento
+    ports:
+      - "8086:8086"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - driveon-network
+
+  manutencao-service:
+    build:
+      context: ./manutencao-service
+      dockerfile: Dockerfile
+    container_name: driveon-manutencao
+    ports:
+      - "8087:8087"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - driveon-network
+
+  relatorio-service:
+    build:
+      context: ./relatorio-service
+      dockerfile: Dockerfile
+    container_name: driveon-relatorio
+    ports:
+      - "8088:8088"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - driveon-network
+
+  gateway-service:
+    build:
+      context: ./gateway-service
+      dockerfile: Dockerfile
+    container_name: driveon-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - driveon-network
+
+networks:
+  driveon-network:
+    driver: bridge
